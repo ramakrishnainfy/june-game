@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Target Shooter - Fun Game for Kids!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .title {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: bold;
+        }
+
+        .game-area {
+            position: relative;
+            background: linear-gradient(180deg, #87ceeb 0%, #e0f6ff 100%);
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            width: 100%;
+            height: 400px;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .target {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            bottom: 50px;
+            background: radial-gradient(circle at 30% 30%, #ffff00, #ffa500);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 165, 0, 0.6);
+            border: 3px solid #ff6b35;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .target:hover {
+            transform: scale(1.05);
+        }
+
+        .target::before {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, #fff 0%, #ffd700 100%);
+            border-radius: 50%;
+            border: 2px solid #ff6b35;
+        }
+
+        .target::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ff6b35;
+            border-radius: 50%;
+        }
+
+        .bullet {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle at 30% 30%, #ff0000, #cc0000);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+            pointer-events: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.6);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .info-text {
+            text-align: center;
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .instructions {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #333;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .keyboard-hint {
+            text-align: center;
+            color: #f5576c;
+            font-size: 1.2em;
+            margin: 15px 0;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .results-panel {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 2px solid #f5576c;
+            display: none;
+        }
+
+        .results-panel.active {
+            display: block;
+        }
+
+        .results-panel h2 {
+            color: #f5576c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .score-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .score-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #667eea;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-item .attempt-num {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .score-item .score-val {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #f5576c;
+        }
+
+        .final-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .final-stat {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #f5576c;
+        }
+
+        .final-stat-label {
+            color: #666;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .final-stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #f5576c;
+        }
+
+        .highest-score-board {
+            background: linear-gradient(135deg, #ffd89b 0%, #ff8c42 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+            border: 3px solid #ff6b35;
+        }
+
+        .highest-score-board h3 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .highest-score-value {
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .stats-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .score-list {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .title {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="title">🎯 Target Shooter</h1>
+        <p class="subtitle">Hit the moving target and score big! 🌟</p>
+
+        <div class="instructions">
+            <h3>📋 How to Play:</h3>
+            <ol>
+                <li>Click <strong>"START GAME"</strong> to begin</li>
+                <li>Watch the target move smoothly left and right</li>
+                <li>Press <strong>SPACEBAR</strong> to shoot at the target</li>
+                <li>Score depends on where you hit (0-10 points)</li>
+                <li>Complete 5 attempts to see your average score</li>
+                <li>Your highest score ever will be saved on the board!</li>
+            </ol>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-box">
+                <div class="stat-label">Attempt</div>
+                <div class="stat-value" id="attempt">0/5</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Current Score</div>
+                <div class="stat-value" id="currentScore">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Highest Ever</div>
+                <div class="stat-value" id="highestScore">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-start" id="startBtn" onclick="startGame()">▶️ Start Game</button>
+            <button class="btn-reset" id="resetBtn" onclick="resetGame()">🔄 Reset All</button>
+        </div>
+
+        <div class="keyboard-hint" id="keyboardHint" style="display: none;">
+            ⌨️ Press SPACEBAR to shoot! 🎯
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <div class="target" id="target"></div>
+        </div>
+
+        <div class="info-text" id="infoText"></div>
+
+        <div class="results-panel" id="resultsPanel">
+            <h2>🎉 Session Complete!</h2>
+            <div class="score-list" id="scoreList"></div>
+            <div class="final-stats">
+                <div class="final-stat">
+                    <div class="final-stat-label">Average Score</div>
+                    <div class="final-stat-value" id="averageScore">0</div>
+                </div>
+                <div class="final-stat">
+                    <div class="final-stat-label">Session Best</div>
+                    <div class="final-stat-value" id="sessionBest">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="highest-score-board">
+            <h3>🏆 HIGHEST SCORE OF ALL TIME 🏆</h3>
+            <div class="highest-score-value" id="allTimeHighest">0</div>
+        </div>
+    </div>
+
+    <script>
+        // Game Variables
+        let gameActive = false;
+        let gameStarted = false;
+        let attempt = 0;
+        let scores = [];
+        let highestScore = localStorage.getItem('highestScore') ? parseInt(localStorage.getItem('highestScore')) : 0;
+        let targetX = 300;
+        let targetDirection = 1;
+        let targetSpeed = 2;
+        
+        const MAX_ATTEMPTS = 5;
+        const GAME_AREA = document.getElementById('gameArea');
+        const TARGET = document.getElementById('target');
+        const ATTEMPT_DISPLAY = document.getElementById('attempt');
+        const CURRENT_SCORE_DISPLAY = document.getElementById('currentScore');
+        const HIGHEST_SCORE_DISPLAY = document.getElementById('highestScore');
+        const ALL_TIME_HIGHEST = document.getElementById('allTimeHighest');
+        const INFO_TEXT = document.getElementById('infoText');
+        const START_BTN = document.getElementById('startBtn');
+        const RESET_BTN = document.getElementById('resetBtn');
+        const KEYBOARD_HINT = document.getElementById('keyboardHint');
+        const RESULTS_PANEL = document.getElementById('resultsPanel');
+
+        // Initialize display
+        updateHighestScoreDisplay();
+
+        // Event Listeners
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && gameActive) {
+                e.preventDefault();
+                shoot();
+            }
+        });
+
+        function startGame() {
+            gameActive = true;
+            gameStarted = true;
+            attempt = 0;
+            scores = [];
+            RESULTS_PANEL.classList.remove('active');
+            nextAttempt();
+            START_BTN.disabled = true;
+            KEYBOARD_HINT.style.display = 'block';
+        }
+
+        function nextAttempt() {
+            if (attempt < MAX_ATTEMPTS) {
+                attempt++;
+                ATTEMPT_DISPLAY.textContent = `${attempt}/${MAX_ATTEMPTS}`;
+                CURRENT_SCORE_DISPLAY.textContent = '-';
+                INFO_TEXT.textContent = `Attempt ${attempt} - Get ready! 🎯`;
+                animateTarget();
+            } else {
+                endGame();
+            }
+        }
+
+        function animateTarget() {
+            function moveTarget() {
+                if (!gameActive) return;
+
+                // Update position
+                targetX += targetDirection * targetSpeed;
+
+                // Bounce off walls
+                if (targetX <= 0 || targetX >= GAME_AREA.clientWidth - 80) {
+                    targetDirection *= -1;
+                }
+
+                // Clamp position
+                targetX = Math.max(0, Math.min(targetX, GAME_AREA.clientWidth - 80));
+                TARGET.style.left = targetX + 'px';
+
+                if (gameActive) {
+                    requestAnimationFrame(moveTarget);
+                }
+            }
+            moveTarget();
+        }
+
+        function shoot() {
+            if (!gameActive) return;
+
+            gameActive = false;
+            KEYBOARD_HINT.style.display = 'none';
+
+            // Create bullet animation
+            const bullet = document.createElement('div');
+            bullet.className = 'bullet';
+            const gameRect = GAME_AREA.getBoundingClientRect();
+            bullet.style.left = (GAME_AREA.clientWidth / 2 - 6) + 'px';
+            bullet.style.bottom = '10px';
+            GAME_AREA.appendChild(bullet);
+
+            // Animate bullet moving up
+            let bulletY = 10;
+            let bulletX = GAME_AREA.clientWidth / 2 - 6;
+            const bulletInterval = setInterval(() => {
+                bulletY += 5;
+                bullet.style.bottom = bulletY + 'px';
+
+                if (bulletY > GAME_AREA.clientHeight) {
+                    clearInterval(bulletInterval);
+                    bullet.remove();
+                    setTimeout(() => {
+                        nextAttempt();
+                    }, 500);
+                }
+            }, 20);
+
+            // Check collision with target
+            const targetCenterX = targetX + 40;
+            const bulletCenterX = bulletX + 6;
+            const hitDistance = Math.abs(bulletCenterX - targetCenterX);
+
+            setTimeout(() => {
+                let score = 0;
+                if (hitDistance < 10) {
+                    score = 10; // Bullseye!
+                } else if (hitDistance < 20) {
+                    score = 9;
+                } else if (hitDistance < 30) {
+                    score = 8;
+                } else if (hitDistance < 40) {
+                    score = 6;
+                } else if (hitDistance < 50) {
+                    score = 4;
+                } else if (hitDistance < 60) {
+                    score = 2;
+                } else if (hitDistance < 80) {
+                    score = 1;
+                } else {
+                    score = 0;
+                }
+
+                scores.push(score);
+                CURRENT_SCORE_DISPLAY.textContent = score;
+                
+                // Update highest score of current session
+                const sessionHighest = Math.max(...scores);
+                HIGHEST_SCORE_DISPLAY.textContent = sessionHighest;
+
+                // Play feedback
+                playFeedback(score);
+                clearInterval(bulletInterval);
+            }, 400);
+        }
+
+        function playFeedback(score) {
+            if (score >= 9) {
+                INFO_TEXT.textContent = '🎯 BULLSEYE! Perfect hit!';
+            } else if (score >= 7) {
+                INFO_TEXT.textContent = '⭐ Excellent shot!';
+            } else if (score >= 5) {
+                INFO_TEXT.textContent = '👍 Good hit!';
+            } else if (score >= 3) {
+                INFO_TEXT.textContent = '📍 Got it!';
+            } else if (score > 0) {
+                INFO_TEXT.textContent = '✨ Nice try!';
+            } else {
+                INFO_TEXT.textContent = '❌ Missed! Try again!';
+            }
+        }
+
+        function endGame() {
+            gameActive = false;
+            gameStarted = false;
+            KEYBOARD_HINT.style.display = 'none';
+            START_BTN.disabled = false;
+            INFO_TEXT.textContent = 'Session Complete! Check your results below 👇';
+
+            // Calculate statistics
+            const averageScore = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+            const sessionBest = Math.max(...scores);
+
+            // Update all-time highest
+            if (sessionBest > highestScore) {
+                highestScore = sessionBest;
+                localStorage.setItem('highestScore', highestScore);
+                updateHighestScoreDisplay();
+            }
+
+            // Display results
+            displayResults(averageScore, sessionBest);
+        }
+
+        function displayResults(average, best) {
+            const scoreList = document.getElementById('scoreList');
+            scoreList.innerHTML = '';
+
+            scores.forEach((score, index) => {
+                const scoreItem = document.createElement('div');
+                scoreItem.className = 'score-item';
+                scoreItem.innerHTML = `
+                    <div class="attempt-num">Attempt ${index + 1}</div>
+                    <div class="score-val">${score}</div>
+                `;
+                scoreList.appendChild(scoreItem);
+            });
+
+            document.getElementById('averageScore').textContent = average;
+            document.getElementById('sessionBest').textContent = best;
+            RESULTS_PANEL.classList.add('active');
+        }
+
+        function updateHighestScoreDisplay() {
+            ALL_TIME_HIGHEST.textContent = highestScore;
+        }
+
+        function resetGame() {
+            if (confirm('Are you sure? This will reset your all-time highest score! 🎯')) {
+                highestScore = 0;
+                localStorage.removeItem('highestScore');
+                updateHighestScoreDisplay();
+                gameActive = false;
+                gameStarted = false;
+                attempt = 0;
+                scores = [];
+                ATTEMPT_DISPLAY.textContent = '0/5';
+                CURRENT_SCORE_DISPLAY.textContent = '-';
+                HIGHEST_SCORE_DISPLAY.textContent = '0';
+                INFO_TEXT.textContent = '';
+                RESULTS_PANEL.classList.remove('active');
+                START_BTN.disabled = false;
+                KEYBOARD_HINT.style.display = 'none';
+                TARGET.style.left = '300px';
+            }
+        }
+    </script>
+</body>
+</html>
